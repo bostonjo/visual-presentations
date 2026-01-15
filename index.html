@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Art of Visual Presentations</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg-primary: #0a0a1a;
+            --bg-secondary: #12122a;
+            --accent: #00d4ff;
+            --accent-warm: #ff6b6b;
+            --accent-gold: #ffd93d;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.7);
+            --text-muted: rgba(255,255,255,0.4);
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+            height: 100vh;
+            width: 100vw;
+        }
+        
+        /* Navigation Sidebar */
+        .nav-sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 280px;
+            height: 100vh;
+            background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+            padding: 40px 20px;
+            z-index: 100;
+            border-right: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .nav-title {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            color: var(--text-muted);
+            margin-bottom: 30px;
+            padding-left: 15px;
+        }
+        
+        .nav-chapters {
+            list-style: none;
+            flex: 1;
+        }
+        
+        .nav-chapter {
+            padding: 12px 15px;
+            margin-bottom: 5px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            color: var(--text-secondary);
+            position: relative;
+        }
+        
+        .nav-chapter:hover {
+            background: rgba(255,255,255,0.05);
+            color: var(--text-primary);
+        }
+        
+        .nav-chapter.active {
+            background: rgba(0, 212, 255, 0.15);
+            color: var(--accent);
+        }
+        
+        .nav-chapter.active::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 3px;
+            height: 60%;
+            background: var(--accent);
+            border-radius: 2px;
+        }
+        
+        .nav-chapter-number {
+            font-size: 10px;
+            color: var(--text-muted);
+            margin-right: 10px;
+        }
+        
+        /* Slide Counter */
+        .slide-counter {
+            position: fixed;
+            top: 30px;
+            right: 40px;
+            font-size: 14px;
+            color: var(--text-muted);
+            z-index: 100;
+            font-weight: 600;
+            letter-spacing: 2px;
+        }
+        
+        /* Main Content */
+        .presentation {
+            margin-left: 280px;
+            height: 100vh;
+            position: relative;
+        }
+        
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 80px;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            transform: translateX(30px);
+        }
+        
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+        
+        /* Typography */
+        .big-number {
+            font-size: clamp(120px, 20vw, 280px);
+            font-weight: 900;
+            line-height: 1;
+            background: linear-gradient(135deg, var(--accent) 0%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .big-number.warm {
+            background: linear-gradient(135deg, var(--accent-warm) 0%, var(--accent-gold) 100%);
+            -webkit-background-clip: text;
+            background-clip: text;
+        }
+        
+        .slide-title {
+            font-size: clamp(36px, 5vw, 72px);
+            font-weight: 700;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .slide-subtitle {
+            font-size: clamp(18px, 2vw, 28px);
+            color: var(--text-secondary);
+            font-weight: 300;
+            text-align: center;
+            max-width: 800px;
+        }
+        
+        .slide-label {
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 4px;
+            color: var(--accent);
+            margin-bottom: 20px;
+        }
+        
+        .highlight {
+            color: var(--accent);
+        }
+        
+        .highlight-warm {
+            color: var(--accent-warm);
+        }
+        
+        /* Title Slide */
+        .title-slide {
+            background: radial-gradient(ellipse at center, var(--bg-secondary) 0%, var(--bg-primary) 70%);
+        }
+        
+        .title-slide .main-title {
+            font-size: clamp(48px, 7vw, 100px);
+            font-weight: 900;
+            text-align: center;
+            margin-bottom: 30px;
+            line-height: 1.1;
+        }
+        
+        .title-slide .main-subtitle {
+            font-size: clamp(16px, 2vw, 24px);
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 600px;
+        }
+        
+        /* Stats Layout */
+        .stat-container {
+            text-align: center;
+        }
+        
+        .stat-context {
+            font-size: clamp(16px, 1.8vw, 24px);
+            color: var(--text-secondary);
+            margin-top: 30px;
+            max-width: 700px;
+            line-height: 1.6;
+        }
+        
+        /* Multi-stat row */
+        .stats-row {
+            display: flex;
+            gap: 80px;
+            justify-content: center;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-item .number {
+            font-size: clamp(60px, 10vw, 120px);
+            font-weight: 900;
+            color: var(--accent);
+        }
+        
+        .stat-item .label {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-top: 10px;
+        }
+        
+        /* Hierarchy Diagram */
+        .hierarchy {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            width: 100%;
+            max-width: 700px;
+        }
+        
+        .hierarchy-level {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 40px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        
+        .hierarchy-level.level-1 {
+            width: 100%;
+            background: linear-gradient(135deg, var(--accent) 0%, #00ff88 50%);
+            color: var(--bg-primary);
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .hierarchy-level.level-2 {
+            width: 70%;
+            background: rgba(0, 212, 255, 0.3);
+            font-size: 18px;
+        }
+        
+        .hierarchy-level.level-3 {
+            width: 45%;
+            background: rgba(255, 255, 255, 0.1);
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        .hierarchy-percent {
+            margin-left: 20px;
+            font-weight: 700;
+        }
+        
+        /* Comparison */
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            gap: 40px;
+            align-items: center;
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        .comparison-side {
+            text-align: center;
+            padding: 40px;
+            border-radius: 16px;
+        }
+        
+        .comparison-side.before {
+            background: rgba(255, 107, 107, 0.1);
+            border: 1px solid rgba(255, 107, 107, 0.3);
+        }
+        
+        .comparison-side.after {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .comparison-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 20px;
+            color: var(--text-muted);
+        }
+        
+        .comparison-content {
+            font-size: 18px;
+            line-height: 1.6;
+        }
+        
+        .comparison-arrow {
+            font-size: 40px;
+            color: var(--text-muted);
+        }
+        
+        /* Timeline */
+        .timeline {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            max-width: 1000px;
+            position: relative;
+            padding: 40px 0;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, var(--accent-warm), var(--accent));
+            transform: translateY(-50%);
+        }
+        
+        .timeline-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .timeline-dot {
+            width: 20px;
+            height: 20px;
+            background: var(--accent);
+            border-radius: 50%;
+            margin-bottom: 35px;
+            box-shadow: 0 0 20px var(--accent);
+        }
+        
+        .timeline-year {
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        
+        .timeline-text {
+            font-size: 13px;
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 140px;
+        }
+        
+        /* Feature List */
+        .feature-list {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            padding: 20px 30px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--accent) 0%, #00ff88 100%);
+            border-radius: 12px;
+            font-size: 24px;
+        }
+        
+        .feature-text {
+            font-size: 20px;
+            font-weight: 500;
+        }
+        
+        /* Keyboard Visual */
+        .keyboard-visual {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .key {
+            width: 80px;
+            height: 80px;
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            transition: all 0.3s ease;
+        }
+        
+        .key:hover {
+            background: var(--accent);
+            border-color: var(--accent);
+            transform: translateY(-5px);
+        }
+        
+        .key-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        /* Split Visual */
+        .split-visual {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            width: 100%;
+            max-width: 1000px;
+        }
+        
+        .split-side {
+            padding: 40px;
+            border-radius: 16px;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .split-side.bad {
+            background: rgba(255, 107, 107, 0.05);
+            border: 1px solid rgba(255, 107, 107, 0.2);
+        }
+        
+        .split-side.good {
+            background: rgba(0, 212, 255, 0.1);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .split-label {
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 25px;
+        }
+        
+        .split-side.bad .split-label {
+            color: var(--accent-warm);
+        }
+        
+        .split-side.good .split-label {
+            color: var(--accent);
+        }
+        
+        .bullet-mess {
+            font-size: 12px;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+        
+        .bullet-mess span {
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .clean-stat {
+            font-size: 80px;
+            font-weight: 900;
+            color: var(--accent);
+            text-align: center;
+        }
+        
+        .clean-stat-label {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-top: 15px;
+        }
+        
+        /* Device Grid */
+        .device-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+            width: 100%;
+            max-width: 800px;
+        }
+        
+        .device-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+            padding: 30px 20px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        
+        .device-icon {
+            font-size: 40px;
+        }
+        
+        .device-name {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+        
+        /* Big Quote */
+        .big-quote {
+            font-size: clamp(32px, 5vw, 60px);
+            font-weight: 700;
+            text-align: center;
+            max-width: 900px;
+            line-height: 1.3;
+        }
+        
+        .big-quote .accent {
+            background: linear-gradient(135deg, var(--accent) 0%, #00ff88 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* CTA Style */
+        .cta-text {
+            font-size: clamp(24px, 3vw, 36px);
+            color: var(--text-secondary);
+            text-align: center;
+            max-width: 700px;
+            line-height: 1.5;
+        }
+        
+        /* Simple instruction */
+        .simple-instruction {
+            font-size: clamp(28px, 4vw, 48px);
+            font-weight: 600;
+            text-align: center;
+            padding: 40px 60px;
+            background: linear-gradient(135deg, rgba(0, 212, 255, 0.1) 0%, rgba(0, 255, 136, 0.1) 100%);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+            border-radius: 20px;
+        }
+        
+        /* Nav mockup */
+        .nav-mockup {
+            display: flex;
+            background: var(--bg-secondary);
+            border-radius: 16px;
+            overflow: hidden;
+            width: 100%;
+            max-width: 900px;
+            min-height: 350px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .nav-mockup-sidebar {
+            width: 200px;
+            background: rgba(0,0,0,0.3);
+            padding: 30px 20px;
+            border-right: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .nav-mockup-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+        
+        .nav-mockup-item.active {
+            background: rgba(0, 212, 255, 0.2);
+            color: var(--accent);
+        }
+        
+        .nav-mockup-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px;
+        }
+        
+        .nav-mockup-slide {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        /* Progress example */
+        .progress-example {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 30px;
+        }
+        
+        .progress-display {
+            font-size: 80px;
+            font-weight: 300;
+            letter-spacing: 5px;
+        }
+        
+        .progress-display .current {
+            font-weight: 700;
+            color: var(--accent);
+        }
+        
+        /* Code block style */
+        .code-block {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .code-tag {
+            padding: 20px 35px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            font-family: monospace;
+            font-size: 24px;
+            color: var(--accent);
+            border: 1px solid rgba(0, 212, 255, 0.3);
+        }
+        
+        .code-plus {
+            font-size: 30px;
+            color: var(--text-muted);
+        }
+        
+        /* Recording features */
+        .recording-features {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+        }
+        
+        .recording-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 25px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 12px;
+        }
+        
+        .recording-icon {
+            font-size: 24px;
+        }
+        
+        .recording-text {
+            font-size: 16px;
+        }
+        
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .animate-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav-sidebar {
+                width: 220px;
+            }
+            .presentation {
+                margin-left: 220px;
+            }
+        }
+        
+        @media (max-width: 900px) {
+            .nav-sidebar {
+                display: none;
+            }
+            .presentation {
+                margin-left: 0;
+            }
+            .slide {
+                padding: 40px;
+            }
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+            .comparison-arrow {
+                transform: rotate(90deg);
+            }
+            .split-visual {
+                grid-template-columns: 1fr;
+            }
+            .device-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Sidebar -->
+    <nav class="nav-sidebar">
+        <div class="nav-title">Chapters</div>
+        <ul class="nav-chapters">
+            <li class="nav-chapter" data-chapter="0" onclick="goToChapter(0)">
+                <span class="nav-chapter-number">00</span> Introduction
+            </li>
+            <li class="nav-chapter" data-chapter="1" onclick="goToChapter(1)">
+                <span class="nav-chapter-number">01</span> The Problem
+            </li>
+            <li class="nav-chapter" data-chapter="2" onclick="goToChapter(2)">
+                <span class="nav-chapter-number">02</span> Visual-First Philosophy
+            </li>
+            <li class="nav-chapter" data-chapter="3" onclick="goToChapter(3)">
+                <span class="nav-chapter-number">03</span> Data That Speaks
+            </li>
+            <li class="nav-chapter" data-chapter="4" onclick="goToChapter(4)">
+                <span class="nav-chapter-number">04</span> Navigation & Flow
+            </li>
+            <li class="nav-chapter" data-chapter="5" onclick="goToChapter(5)">
+                <span class="nav-chapter-number">05</span> Technical Excellence
+            </li>
+            <li class="nav-chapter" data-chapter="6" onclick="goToChapter(6)">
+                <span class="nav-chapter-number">06</span> The Transformation
+            </li>
+            <li class="nav-chapter" data-chapter="7" onclick="goToChapter(7)">
+                <span class="nav-chapter-number">07</span> Call to Action
+            </li>
+        </ul>
+    </nav>
+
+    <!-- Slide Counter -->
+    <div class="slide-counter">
+        <span id="currentSlide">1</span>/<span id="totalSlides">22</span>
+    </div>
+
+    <!-- Presentation -->
+    <main class="presentation">
+        
+        <!-- TITLE SLIDE -->
+        <section class="slide title-slide active" data-chapter="0">
+            <div class="slide-label">A Meta-Demonstration</div>
+            <h1 class="main-title">The Art of<br><span class="highlight">Visual</span> Presentations</h1>
+            <p class="main-subtitle">AI-Powered Slide Creation That Captivates</p>
+        </section>
+
+        <!-- CHAPTER 1: THE PROBLEM -->
+        <section class="slide" data-chapter="1">
+            <div class="stat-container">
+                <div class="big-number animate-float">2.5M</div>
+                <p class="stat-context">PowerPoint presentations created<br><strong>every single day</strong> worldwide</p>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="1">
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="number" style="color: var(--accent-warm)">79%</div>
+                    <div class="label">say presentations<br>are forgettable</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number">10</div>
+                    <div class="label">minutes until<br>minds wander</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="1">
+            <div class="slide-label">Death by Bullet Points</div>
+            <div class="stats-row" style="margin-bottom: 40px;">
+                <div class="stat-item">
+                    <div class="number" style="font-size: 100px; color: var(--accent-warm)">40+</div>
+                    <div class="label">words per<br>typical slide</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" style="font-size: 100px;">60,000×</div>
+                    <div class="label">faster image<br>processing</div>
+                </div>
+            </div>
+            <p class="slide-subtitle" style="color: var(--accent-warm);">We're doing it wrong.</p>
+        </section>
+
+        <!-- CHAPTER 2: VISUAL-FIRST PHILOSOPHY -->
+        <section class="slide" data-chapter="2">
+            <div class="slide-label">The Golden Rule</div>
+            <h2 class="slide-title">One Idea, One Slide</h2>
+            <p class="slide-subtitle">If you can't explain the slide's purpose in <span class="highlight">6 words</span>, it's too complex.</p>
+        </section>
+
+        <section class="slide" data-chapter="2">
+            <div class="slide-label">Information Hierarchy</div>
+            <div class="hierarchy">
+                <div class="hierarchy-level level-1">
+                    Single Powerful Number or Image
+                    <span class="hierarchy-percent">80%</span>
+                </div>
+                <div class="hierarchy-level level-2">
+                    Supporting Headline
+                    <span class="hierarchy-percent">15%</span>
+                </div>
+                <div class="hierarchy-level level-3">
+                    Minimal Context
+                    <span class="hierarchy-percent">5%</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="2">
+            <div class="slide-label">Design Principle</div>
+            <h2 class="slide-title">Contrast Creates <span class="highlight">Focus</span></h2>
+            <p class="slide-subtitle">Dark backgrounds make content pop.<br>Light text commands attention.<br><em>Empty space isn't wasted space.</em></p>
+        </section>
+
+        <!-- CHAPTER 3: DATA THAT SPEAKS -->
+        <section class="slide" data-chapter="3">
+            <div class="slide-label">Raw Numbers Bore</div>
+            <div class="comparison">
+                <div class="comparison-side before">
+                    <div class="comparison-label">Before</div>
+                    <div class="comparison-content">"Revenue increased by 47% year over year"</div>
+                </div>
+                <div class="comparison-arrow">→</div>
+                <div class="comparison-side after">
+                    <div class="comparison-label">After</div>
+                    <div class="comparison-content">
+                        <span style="font-size: 64px; font-weight: 900; color: var(--accent);">47%</span>
+                        <span style="font-size: 32px; margin-left: 10px;">↑</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="3">
+            <div class="slide-label">Comparisons Create Context</div>
+            <div class="stats-row">
+                <div class="stat-item">
+                    <div class="number" style="color: var(--accent-warm);">3 hrs</div>
+                    <div class="label">Traditional<br>Method</div>
+                </div>
+                <div class="stat-item">
+                    <div class="number" style="font-size: 80px;">→</div>
+                    <div class="label"></div>
+                </div>
+                <div class="stat-item">
+                    <div class="number">3 min</div>
+                    <div class="label">AI-Assisted<br>Creation</div>
+                </div>
+            </div>
+            <div class="big-number warm" style="font-size: 120px; margin-top: 40px;">98%</div>
+            <p class="slide-subtitle">time saved</p>
+        </section>
+
+        <section class="slide" data-chapter="3">
+            <div class="slide-label">The Evolution</div>
+            <div class="timeline">
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: var(--accent-warm);"></div>
+                    <div class="timeline-year">1987</div>
+                    <div class="timeline-text">PowerPoint invented</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="background: var(--accent-warm);"></div>
+                    <div class="timeline-year">2007</div>
+                    <div class="timeline-text">Bullet point peak</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-year">2024</div>
+                    <div class="timeline-text">AI transforms creation</div>
+                </div>
+                <div class="timeline-item">
+                    <div class="timeline-dot" style="box-shadow: 0 0 30px var(--accent);"></div>
+                    <div class="timeline-year" style="color: var(--accent);">Today</div>
+                    <div class="timeline-text">Visual-first standard</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 4: NAVIGATION & FLOW -->
+        <section class="slide" data-chapter="4">
+            <div class="slide-label">Chapters Guide the Journey</div>
+            <div class="nav-mockup">
+                <div class="nav-mockup-sidebar">
+                    <div class="nav-mockup-item">Introduction</div>
+                    <div class="nav-mockup-item">The Problem</div>
+                    <div class="nav-mockup-item active">Visual Philosophy</div>
+                    <div class="nav-mockup-item">Data Speaks</div>
+                    <div class="nav-mockup-item">Navigation</div>
+                </div>
+                <div class="nav-mockup-content">
+                    <div class="nav-mockup-slide">Slide Content</div>
+                </div>
+            </div>
+            <p class="slide-subtitle" style="margin-top: 30px;">Audiences always know where they are and where they're going.</p>
+        </section>
+
+        <section class="slide" data-chapter="4">
+            <div class="slide-label">Keyboard Control</div>
+            <div class="keyboard-visual">
+                <div style="text-align: center;">
+                    <div class="key">←</div>
+                    <div class="key-label">Previous</div>
+                </div>
+                <div style="text-align: center;">
+                    <div class="key">→</div>
+                    <div class="key-label">Next</div>
+                </div>
+            </div>
+            <p class="slide-subtitle">Seamless navigation keeps focus on content, not controls.</p>
+        </section>
+
+        <section class="slide" data-chapter="4">
+            <div class="slide-label">Progress Indicators</div>
+            <div class="progress-example">
+                <div class="progress-display"><span class="current">7</span>/12</div>
+            </div>
+            <p class="slide-subtitle">Small detail, big impact.<br>Audiences pace themselves when they know the journey length.</p>
+        </section>
+
+        <!-- CHAPTER 5: TECHNICAL EXCELLENCE -->
+        <section class="slide" data-chapter="5">
+            <div class="slide-label">One File, Zero Dependencies</div>
+            <div class="code-block">
+                <div class="code-tag">HTML</div>
+                <div class="code-plus">+</div>
+                <div class="code-tag">CSS</div>
+                <div class="code-plus">+</div>
+                <div class="code-tag">JS</div>
+            </div>
+            <p class="slide-subtitle" style="margin-top: 40px;">No software to install. No compatibility issues.<br><span class="highlight">Works in any browser.</span></p>
+        </section>
+
+        <section class="slide" data-chapter="5">
+            <div class="slide-label">Recording-Ready</div>
+            <h2 class="slide-title">Fullscreen Optimized</h2>
+            <div class="recording-features">
+                <div class="recording-item">
+                    <div class="recording-icon">🎬</div>
+                    <div class="recording-text">Screen recording</div>
+                </div>
+                <div class="recording-item">
+                    <div class="recording-icon">🎤</div>
+                    <div class="recording-text">Live presentation</div>
+                </div>
+                <div class="recording-item">
+                    <div class="recording-icon">🎥</div>
+                    <div class="recording-text">Video production</div>
+                </div>
+                <div class="recording-item">
+                    <div class="recording-icon">📡</div>
+                    <div class="recording-text">Webinars</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="5">
+            <div class="slide-label">Responsive by Design</div>
+            <div class="device-grid">
+                <div class="device-item">
+                    <div class="device-icon">🖥️</div>
+                    <div class="device-name">4K Monitors</div>
+                </div>
+                <div class="device-item">
+                    <div class="device-icon">💻</div>
+                    <div class="device-name">Laptops</div>
+                </div>
+                <div class="device-item">
+                    <div class="device-icon">📱</div>
+                    <div class="device-name">Tablets</div>
+                </div>
+                <div class="device-item">
+                    <div class="device-icon">📺</div>
+                    <div class="device-name">Displays</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 6: THE TRANSFORMATION -->
+        <section class="slide" data-chapter="6">
+            <div class="slide-label">Before & After</div>
+            <div class="split-visual">
+                <div class="split-side bad">
+                    <div class="split-label">Before</div>
+                    <div class="bullet-mess">
+                        <span>• Our Q3 revenue showed significant improvement</span>
+                        <span>• Sales increased by 47% compared to Q2</span>
+                        <span>• This was driven by new product launches</span>
+                        <span>• Customer acquisition cost decreased</span>
+                        <span>• Retention rates improved to 89%</span>
+                        <span>• We expect continued growth in Q4</span>
+                        <span>• Marketing spend was optimized</span>
+                        <span>• Team headcount grew by 12%</span>
+                    </div>
+                </div>
+                <div class="split-side good">
+                    <div class="split-label">After</div>
+                    <div class="clean-stat">47%</div>
+                    <div class="clean-stat-label">Q3 Growth</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="6">
+            <div class="slide-label">What You Provide</div>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon">📝</div>
+                    <div class="feature-text">Your content</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">💡</div>
+                    <div class="feature-text">Your key messages</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📊</div>
+                    <div class="feature-text">Your data</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="6">
+            <div class="slide-label">What You Get</div>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <div class="feature-icon">🎨</div>
+                    <div class="feature-text">Professional visual design</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">📑</div>
+                    <div class="feature-text">Logical chapter structure</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🧭</div>
+                    <div class="feature-text">Interactive navigation</div>
+                </div>
+                <div class="feature-item">
+                    <div class="feature-icon">🎬</div>
+                    <div class="feature-text">Recording-ready output</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPTER 7: CALL TO ACTION -->
+        <section class="slide" data-chapter="7">
+            <div class="big-quote">
+                What <span class="accent">story</span><br>will you tell?
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="7">
+            <div class="cta-text">
+                From content to <span class="highlight">captivating</span><br><br>
+                <strong style="font-size: 1.3em;">in minutes, not hours.</strong>
+            </div>
+        </section>
+
+        <section class="slide" data-chapter="7">
+            <div class="simple-instruction">
+                Paste your content.<br>Get your presentation.
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // Slide Management
+        const slides = document.querySelectorAll('.slide');
+        const navChapters = document.querySelectorAll('.nav-chapter');
+        const currentSlideEl = document.getElementById('currentSlide');
+        const totalSlidesEl = document.getElementById('totalSlides');
+        
+        let currentIndex = 0;
+        const totalSlides = slides.length;
+        
+        totalSlidesEl.textContent = totalSlides;
+        
+        // Chapter to first slide mapping
+        const chapterStarts = {};
+        slides.forEach((slide, index) => {
+            const chapter = slide.dataset.chapter;
+            if (!(chapter in chapterStarts)) {
+                chapterStarts[chapter] = index;
+            }
+        });
+        
+        function updateSlide(newIndex) {
+            if (newIndex < 0 || newIndex >= totalSlides) return;
+            
+            slides[currentIndex].classList.remove('active');
+            slides[newIndex].classList.add('active');
+            currentIndex = newIndex;
+            
+            // Update counter
+            currentSlideEl.textContent = currentIndex + 1;
+            
+            // Update chapter navigation
+            const currentChapter = slides[currentIndex].dataset.chapter;
+            navChapters.forEach(nav => {
+                nav.classList.remove('active');
+                if (nav.dataset.chapter === currentChapter) {
+                    nav.classList.add('active');
+                }
+            });
+        }
+        
+        function goToChapter(chapterNum) {
+            const slideIndex = chapterStarts[chapterNum];
+            if (slideIndex !== undefined) {
+                updateSlide(slideIndex);
+            }
+        }
+        
+        // Keyboard Navigation
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                updateSlide(currentIndex + 1);
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                updateSlide(currentIndex - 1);
+            } else if (e.key === 'Home') {
+                e.preventDefault();
+                updateSlide(0);
+            } else if (e.key === 'End') {
+                e.preventDefault();
+                updateSlide(totalSlides - 1);
+            }
+        });
+        
+        // Touch/Click Navigation for mobile
+        let touchStartX = 0;
+        let touchEndX = 0;
+        
+        document.querySelector('.presentation').addEventListener('touchstart', (e) => {
+            touchStartX = e.changedTouches[0].screenX;
+        });
+        
+        document.querySelector('.presentation').addEventListener('touchend', (e) => {
+            touchEndX = e.changedTouches[0].screenX;
+            if (touchStartX - touchEndX > 50) {
+                updateSlide(currentIndex + 1);
+            } else if (touchEndX - touchStartX > 50) {
+                updateSlide(currentIndex - 1);
+            }
+        });
+        
+        // Click navigation (click right side to advance, left to go back)
+        document.querySelector('.presentation').addEventListener('click', (e) => {
+            const rect = e.currentTarget.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const width = rect.width;
+            
+            if (x > width * 0.7) {
+                updateSlide(currentIndex + 1);
+            } else if (x < width * 0.3) {
+                updateSlide(currentIndex - 1);
+            }
+        });
+        
+        // Initialize
+        updateSlide(0);
+    </script>
+</body>
+</html>
